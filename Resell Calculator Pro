@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resell Calculator Pro</title>
+    <style>
+      :root{
+        --bg:#0b0b0b;
+        --card:#111111;
+        --card2:#0f0f0f;
+        --text:#f4f4f4;
+        --muted:#bdbdbd;
+        --line:#222222;
+        --soft:#1a1a1a;
+        --danger:#ff4d4d;
+        --ok:#8cffc1;
+        --accent:#ffffff; /* keep monochrome */
+        --shadow: 0 18px 60px rgba(0,0,0,.55);
+        --radius: 18px;
+        --radius2: 12px;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      }
+
+      *{box-sizing:border-box;}
+      body{
+        margin:0;
+        font-family: var(--sans);
+        background:
+          radial-gradient(1200px 800px at 20% 10%, rgba(255,255,255,.06), transparent 55%),
+          radial-gradient(1200px 800px at 80% 0%, rgba(255,255,255,.04), transparent 55%),
+          var(--bg);
+        color:var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .wrap{
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+
+      header{
+        display:flex;
+        gap:16px;
+        align-items:flex-start;
+        justify-content:space-between;
+        margin-bottom: 18px;
+      }
+
+      .title{
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+      }
+
+      h1{
+        margin:0;
+        font-size: 26px;
+        letter-spacing: .3px;
+        font-weight: 650;
+      }
+      .sub{
+        margin:0;
+        color:var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+        max-width: 840px;
+      }
+
+      .pill-row{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin-top: 10px;
+      }
+      .pill{
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,.03);
+        color: var(--muted);
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+      }
+
+      .grid{
+        display:grid;
+        grid-template-columns: 1.15fr .85fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      @media (max-width: 980px){
+        .grid{grid-template-columns:1fr; }
+      }
+
+      .card{
+        background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow:hidden;
+      }
+
+      .cardHead{
+        padding: 16px 16px 12px;
+        border-bottom: 1px solid var(--line);
+        display:flex;
+        gap:10px;
+        align-items:flex-start;
+        justify-content:space-between;
+        background: rgba(255,255,255,.02);
+      }
+
+      .cardHead h2{
+        margin:0;
+        font-size: 15px;
+        letter-spacing: .25px;
+      }
+      .cardHead p{
+        margin:5px 0 0;
+        color:var(--muted);
+        font-size: 12px;
+        line-height:1.35;
+      }
+
+      .cardBody{
+        padding: 14px 16px 16px;
+      }
+
+      .section{
+        border: 1px solid var(--line);
+        border-radius: var(--radius2);
+        background: rgba(0,0,0,.18);
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+
+      .sectionTitle{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-bottom: 10px;
+      }
+      .sectionTitle h3{
+        margin:0;
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing:.25px;
+      }
+      .hint{
+        color:var(--muted);
+        font-size: 12px;
+      }
+
+      .row{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      @media (max-width: 560px){
+        .row{grid-template-columns:1fr;}
+      }
+
+      label{
+        display:block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      input, select, textarea{
+        width:100%;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,.03);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 11px;
+        outline: none;
+        transition: border-color .15s ease, background .15s ease;
+        font-family: var(--sans);
+      }
+      input:focus, select:focus, textarea:focus{
+        border-color: rgba(255,255,255,.35);
+        background: rgba(255,255,255,.05);
+      }
+
+      input[type="number"]{
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mini{
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+        align-items:center;
+      }
+
+      .btn{
+        border: 1px solid rgba(255,255,255,.22);
+        background: rgba(255,255,255,.05);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 12px;
+        cursor:pointer;
+        font-weight: 650;
+        letter-spacing:.15px;
+        transition: transform .06s ease, background .15s ease, border-color .15s ease;
+      }
+      .btn:hover{
+        background: rgba(255,255,255,.08);
+        border-color: rgba(255,255,255,.35);
+      }
+      .btn:active{
+        transform: scale(.99);
+      }
+
+      .btnPrimary{
+        background: rgba(255,255,255,.12);
+        border-color: rgba(255,255,255,.35);
+      }
+
+      .btnDanger{
+        border-color: rgba(255,77,77,.55);
+        background: rgba(255,77,77,.10);
+      }
+
+      .kpiGrid{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      @media (max-width: 560px){
+        .kpiGrid{grid-template-columns:1fr;}
+      }
+
+      .kpi{
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,.03);
+        border-radius: 16px;
+        padding: 12px;
+      }
+      .kpi .k{
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .kpi .v{
+        margin-top: 6px;
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: .2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi .s{
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-family: var(--mono);
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+      }
+
+      .divider{
+        height: 1px;
+        background: var(--line);
+        margin: 12px 0;
+      }
+
+      .feeTable{
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow:hidden;
+      }
+      .feeTable .tr{
+        display:grid;
+        grid-template-columns: 1.2fr .8fr;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255,255,255,.02);
+      }
+      .feeTable .tr:last-child{border-bottom:none;}
+      .feeTable .tr .left{
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .feeTable .tr .right{
+        text-align:right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+      }
+
+      .mono{
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+
+      .toast{
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(0,0,0,.65);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        font-size: 12px;
+        opacity: 0;
+        pointer-events:none;
+        transform: translateY(6px);
+        transition: opacity .18s ease, transform .18s ease;
+      }
+      .toast.show{
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .smallNote{
+        color: var(--muted);
+        font-size: 12px;
+        line-height:1.35;
+      }
+      .warn{
+        color: rgba(255,255,255,.85);
+        border: 1px dashed rgba(255,255,255,.18);
+        background: rgba(255,255,255,.03);
+        padding: 10px 12px;
+        border-radius: 14px;
+        margin-top: 10px;
+      }
+
+      .toggleRow{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,.02);
+      }
+      .toggleRow .tleft{
+        display:flex;
+        flex-direction:column;
+        gap:3px;
+      }
+      .toggleRow .tleft .tt{
+        font-weight:650;
+        font-size:13px;
+      }
+      .toggleRow .tleft .td{
+        font-size:12px;
+        color:var(--muted);
+      }
+      .switch{
+        position:relative;
+        width: 52px;
+        height: 30px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.18);
+        cursor:pointer;
+        flex: 0 0 auto;
+      }
+      .knob{
+        position:absolute;
+        top: 4px;
+        left: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.85);
+        transition: left .16s ease;
+      }
+      .switch.on .knob{ left: 26px; }
+
+      .mutedBox{
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        background: rgba(255,255,255,.02);
+      }
+
+      .copyArea{
+        width:100%;
+        min-height: 140px;
+        resize: vertical;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .footerActions{
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        justify-content:flex-end;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="title">
+          <h1>Resell Calculator Pro</h1>
+          <p class="sub">
+            Universal reseller math: profit, margins, fees, break-even, and target pricing — across eBay, Mercari, OfferUp, and local sales.
+            Enter a product name, quantity, and cost details. Copy a clean summary at the end.
+          </p>
+          <div class="pill-row">
+            <span class="pill">Black & White Luxury UI</span>
+            <span class="pill">Two Calculators</span>
+            <span class="pill">Fee Presets + Custom</span>
+            <span class="pill">Quantity Support</span>
+            <span class="pill">Copy Summary</span>
+          </div>
+        </div>
+
+        <div class="mini">
+          <button class="btn btnDanger" id="resetBtn" type="button">Reset</button>
+          <button class="btn btnPrimary" id="demoBtn" type="button">Load Demo</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- LEFT: INPUTS -->
+        <div class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Inputs</h2>
+              <p>Fill this once — both calculators update instantly.</p>
+            </div>
+            <div class="mono" id="lastUpdated">Ready</div>
+          </div>
+
+          <div class="cardBody">
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Product</h3>
+                <span class="hint">Name + quantity</span>
+              </div>
+              <div class="row">
+                <div>
+                  <label for="productName">Product name</label>
+                  <input id="productName" type="text" placeholder="e.g., Nike Dunks, iPhone 13, Vintage Tee" />
+                </div>
+                <div>
+                  <label for="quantity">Quantity available</label>
+                  <input id="quantity" type="number" min="1" step="1" value="1" />
+                </div>
+              </div>
+
+              <div style="margin-top:10px" class="row">
+                <div>
+                  <label for="sku">Optional notes / SKU</label>
+                  <input id="sku" type="text" placeholder="e.g., Size 10 / Color / SKU / Condition" />
+                </div>
+                <div>
+                  <label for="currency">Currency</label>
+                  <select id="currency">
+                    <option value="USD" selected>USD ($)</option>
+                    <option value="CAD">CAD ($)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="EUR">EUR (€)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Costs</h3>
+                <span class="hint">Per-unit costs (unless noted)</span>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label for="cost">Unit cost (what you paid)</label>
+                  <input id="cost" type="number" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <label for="inboundShip">Inbound shipping to you (per unit)</label>
+                  <input id="inboundShip" type="number" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div style="margin-top:10px" class="row">
+                <div>
+                  <label for="packaging">Packaging/materials (per unit)</label>
+                  <input id="packaging" type="number" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <label for="otherCost">Other costs (per unit)</label>
+                  <input id="otherCost" type="number" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="toggleRow" id="toggleTaxRow">
+                <div class="tleft">
+                  <div class="tt">Include sales tax you pay (optional)</div>
+                  <div class="td">Turn on if you personally pay tax and want it included in costs.</div>
+                </div>
+                <div class="switch" id="includeTaxSwitch" role="switch" aria-checked="false" tabindex="0">
+                  <div class="knob"></div>
+                </div>
+              </div>
+
+              <div style="margin-top:10px" class="row" id="taxInputs" hidden>
+                <div>
+                  <label for="taxRate">Tax rate (%)</label>
+                  <input id="taxRate" type="number" min="0" step="0.01" value="6.625" />
+                </div>
+                <div>
+                  <label for="taxBase">Tax base</label>
+                  <select id="taxBase">
+                    <option value="cost" selected>On unit cost only</option>
+                    <option value="costPlusInbound">On (unit cost + inbound shipping)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Marketplace & Fees</h3>
+                <span class="hint">Presets + custom</span>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label for="marketplace">Marketplace preset</label>
+                  <select id="marketplace">
+                    <option value="ebay" selected>eBay (typical fee %)</option>
+                    <option value="mercari">Mercari (customizable)</option>
+                    <option value="offerup">OfferUp (shipping/boost varies)</option>
+                    <option value="local">Local sale (cash/meetup)</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="feePercent">Fee percent (%)</label>
+                  <input id="feePercent" type="number" min="0" step="0.01" value="13.25" />
+                </div>
+              </div>
+
+              <div style="margin-top:10px" class="row">
+                <div>
+                  <label for="fixedFee">Fixed fee per order ($)</label>
+                  <input id="fixedFee" type="number" min="0" step="0.01" value="0.30" />
+                </div>
+                <div>
+                  <label for="processingPercent">Payment processing (%) (optional)</label>
+                  <input id="processingPercent" type="number" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div style="margin-top:10px" class="row">
+                <div>
+                  <label for="shippingCharged">Shipping charged to buyer (per unit)</label>
+                  <input id="shippingCharged" type="number" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <label for="shippingYouPay">Shipping you pay (per unit)</label>
+                  <input id="shippingYouPay" type="number" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div style="margin-top:10px" class="row">
+                <div>
+                  <label for="promoDiscount">Discount/Promo you give (per unit)</label>
+                  <input id="promoDiscount" type="number" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <label for="extraFeeNote">Fee notes (optional)</label>
+                  <input id="extraFeeNote" type="text" placeholder="e.g., promoted listings, boosts, category fees" />
+                </div>
+              </div>
+
+              <div class="warn smallNote">
+                Tip: Fee presets are “typical” estimates. Always adjust for your category and any boosts/promos. This tool is math-only — no guarantees.
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Calculator A: Profit (Given Sell Price)</h3>
+                <span class="hint">Enter your listing price</span>
+              </div>
+              <div class="row">
+                <div>
+                  <label for="sellPrice">Sell price (per unit)</label>
+                  <input id="sellPrice" type="number" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <label for="includeShippingInFeeBase">Fee base</label>
+                  <select id="includeShippingInFeeBase">
+                    <option value="priceOnly" selected>Fees on price only</option>
+                    <option value="pricePlusShip">Fees on (price + shipping charged)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Calculator B: Target Price (Given Desired Profit/Margin)</h3>
+                <span class="hint">Solve for price</span>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label for="targetMode">Target mode</label>
+                  <select id="targetMode">
+                    <option value="profit" selected>Target profit ($) per unit</option>
+                    <option value="margin">Target margin (%) per unit</option>
+                    <option value="breakeven">Break-even (profit = $0)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="targetValue">Target value</label>
+                  <input id="targetValue" type="number" min="0" step="0.01" value="10" />
+                </div>
+              </div>
+
+              <div class="smallNote" style="margin-top:10px">
+                Margin is calculated as <span class="mono">(profit ÷ revenue)</span>. Revenue uses your selected fee base (price-only vs price+shipping charged).
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: OUTPUTS -->
+        <div class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Results</h2>
+              <p>Luxury summary + fee breakdown + copy/paste report.</p>
+            </div>
+            <div class="mini">
+              <button class="btn btnPrimary" id="copyBtn" type="button">Copy Summary</button>
+            </div>
+          </div>
+
+          <div class="cardBody">
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Key Metrics (Calculator A)</h3>
+                <span class="hint">Profit based on sell price</span>
+              </div>
+
+              <div class="kpiGrid">
+                <div class="kpi">
+                  <div class="k">Net profit (per unit)</div>
+                  <div class="v" id="profitPerUnit">$0.00</div>
+                  <div class="s" id="profitPerUnitSub">—</div>
+                </div>
+
+                <div class="kpi">
+                  <div class="k">Net profit (total)</div>
+                  <div class="v" id="profitTotal">$0.00</div>
+                  <div class="s" id="profitTotalSub">Qty: 1</div>
+                </div>
+
+                <div class="kpi">
+                  <div class="k">Net margin</div>
+                  <div class="v" id="marginPct">0.00%</div>
+                  <div class="s" id="marginSub">Profit ÷ Revenue</div>
+                </div>
+
+                <div class="kpi">
+                  <div class="k">ROI (on costs)</div>
+                  <div class="v" id="roiPct">0.00%</div>
+                  <div class="s" id="roiSub">Profit ÷ Total Cost</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Fee & Cost Breakdown (Per Unit)</h3>
+                <span class="hint">Transparent math</span>
+              </div>
+
+              <div class="feeTable" id="feeTable"></div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Calculator B Result</h3>
+                <span class="hint">Target price solver</span>
+              </div>
+
+              <div class="kpiGrid">
+                <div class="kpi">
+                  <div class="k">Recommended price (per unit)</div>
+                  <div class="v" id="targetPrice">$0.00</div>
+                  <div class="s" id="targetPriceSub">Based on fees + costs</div>
+                </div>
+
+                <div class="kpi">
+                  <div class="k">Expected profit at that price</div>
+                  <div class="v" id="targetProfit">$0.00</div>
+                  <div class="s" id="targetProfitSub">Per unit</div>
+                </div>
+              </div>
+
+              <div class="smallNote" style="margin-top:10px" id="targetNote"></div>
+            </div>
+
+            <div class="section">
+              <div class="sectionTitle">
+                <h3>Copy/Paste Report</h3>
+                <span class="hint">Send to notes, customers, or your own logs</span>
+              </div>
+
+              <textarea class="copyArea" id="summaryArea" readonly></textarea>
+
+              <div class="footerActions">
+                <button class="btn" id="copyBtn2" type="button">Copy</button>
+                <button class="btn" id="downloadTxtBtn" type="button">Download .txt</button>
+              </div>
+            </div>
+
+            <div class="mutedBox">
+              <div class="smallNote">
+                <strong>Note:</strong> Fee presets are estimates. Always verify current fees for your category, boosts, taxes, returns, and shipping zones.
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast">Copied.</div>
+    </div>
+
+    <script>
+      /*******************************
+       * Resell Calculator Pro (v1)
+       * - Two calculators:
+       *   A) Profit/Margin given sell price
+       *   B) Target price given profit OR margin OR break-even
+       * - Fee presets: eBay / Mercari / OfferUp / Local / Custom
+       * - Black/white luxury UI
+       *******************************/
+
+      // ----- Helpers -----
+      const $ = (id) => document.getElementById(id);
+
+      function nowStamp(){
+        const d = new Date();
+        return d.toLocaleString(undefined, { year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+      }
+
+      function clampNumber(n){
+        if (!isFinite(n) || isNaN(n)) return 0;
+        return n;
+      }
+
+      function toNumber(v){
+        const n = parseFloat(String(v).replace(/,/g,""));
+        return clampNumber(n);
+      }
+
+      function fmtCurrency(n, cur){
+        n = clampNumber(n);
+        try{
+          return new Intl.NumberFormat(undefined, { style:"currency", currency: cur }).format(n);
+        }catch{
+          // fallback
+          return (cur === "USD" ? "$" : "") + n.toFixed(2);
+        }
+      }
+
+      function fmtPct(n){
+        n = clampNumber(n);
+        return `${n.toFixed(2)}%`;
+      }
+
+      function toast(msg){
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(()=>t.classList.remove("show"), 1200);
+      }
+
+      function setLastUpdated(){
+        $("lastUpdated").textContent = `Updated: ${nowStamp()}`;
+      }
+
+      // ----- Fee presets (typical placeholders — user can edit) -----
+      // IMPORTANT: marketplace fees vary by category/region and can change.
+      const feePresets = {
+        ebay:   { feePercent: 13.25, fixedFee: 0.30, processingPercent: 0.0 },
+        mercari:{ feePercent: 10.00, fixedFee: 0.00, processingPercent: 0.0 },
+        offerup:{ feePercent: 12.90, fixedFee: 0.00, processingPercent: 0.0 },
+        local:  { feePercent: 0.00,  fixedFee: 0.00, processingPercent: 0.0 },
+        custom: { feePercent: 0.00,  fixedFee: 0.00, processingPercent: 0.0 }
+      };
+
+      // ----- State / Inputs -----
+      const els = {
+        productName: $("productName"),
+        quantity: $("quantity"),
+        sku: $("sku"),
+        currency: $("currency"),
+
+        cost: $("cost"),
+        inboundShip: $("inboundShip"),
+        packaging: $("packaging"),
+        otherCost: $("otherCost"),
+
+        includeTaxSwitch: $("includeTaxSwitch"),
+        taxInputs: $("taxInputs"),
+        taxRate: $("taxRate"),
+        taxBase: $("taxBase"),
+
+        marketplace: $("marketplace"),
+        feePercent: $("feePercent"),
+        fixedFee: $("fixedFee"),
+        processingPercent: $("processingPercent"),
+        shippingCharged: $("shippingCharged"),
+        shippingYouPay: $("shippingYouPay"),
+        promoDiscount: $("promoDiscount"),
+        extraFeeNote: $("extraFeeNote"),
+
+        sellPrice: $("sellPrice"),
+        includeShippingInFeeBase: $("includeShippingInFeeBase"),
+
+        targetMode: $("targetMode"),
+        targetValue: $("targetValue")
+      };
+
+      // Toggle: include tax you pay
+      let includeTax = false;
+      function setTaxUI(){
+        els.taxInputs.hidden = !includeTax;
+        els.includeTaxSwitch.classList.toggle("on", includeTax);
+        els.includeTaxSwitch.setAttribute("aria-checked", String(includeTax));
+      }
+
+      function getCurrency(){
+        return els.currency.value || "USD";
+      }
+
+      // ----- Core calculations -----
+      function computeCostsPerUnit(){
+        const unitCost = toNumber(els.cost.value);
+        const inbound = toNumber(els.inboundShip.value);
+        const packaging = toNumber(els.packaging.value);
+        const other = toNumber(els.otherCost.value);
+
+        let tax = 0;
+        if(includeTax){
+          const rate = toNumber(els.taxRate.value) / 100;
+          const base = els.taxBase.value === "costPlusInbound"
+            ? (unitCost + inbound)
+            : unitCost;
+          tax = Math.max(0, base * rate);
+        }
+
+        const totalCost = Math.max(0, unitCost + inbound + packaging + other + tax);
+
+        return {
+          unitCost, inbound, packaging, other, tax,
+          totalCost
+        };
+      }
+
+      function feeBaseForPrice(price){
+        const shipCharged = toNumber(els.shippingCharged.value);
+        return els.includeShippingInFeeBase.value === "pricePlusShip"
+          ? (price + shipCharged)
+          : price;
+      }
+
+      function computeFeesPerUnit(price){
+        const feePct = toNumber(els.feePercent.value) / 100;
+        const fixed = toNumber(els.fixedFee.value);
+        const procPct = toNumber(els.processingPercent.value) / 100;
+
+        const promo = toNumber(els.promoDiscount.value);
+        const shipYouPay = toNumber(els.shippingYouPay.value);
+
+        // Revenue: what you collect from buyer (price + shipping charged - discount)
+        const shipCharged = toNumber(els.shippingCharged.value);
+        const revenue = Math.max(0, (price + shipCharged - promo));
+
+        // Fee base can be price-only OR price+shipping charged
+        const feeBase = Math.max(0, feeBaseForPrice(price));
+
+        const percentFee = Math.max(0, feeBase * feePct);
+        const processingFee = Math.max(0, revenue * procPct);
+
+        // Total platform fees (percent + fixed + processing)
+        const totalFees = Math.max(0, percentFee + fixed + processingFee);
+
+        // Total shipping cost you pay
+        const shippingOut = Math.max(0, shipYouPay);
+
+        return {
+          revenue, feeBase,
+          feePct, fixed, procPct,
+          percentFee, processingFee, totalFees,
+          promo, shipCharged,
+          shippingOut
+        };
+      }
+
+      // Calculator A: Given sell price, compute profit/margin/roi
+      function calcA(){
+        const cur = getCurrency();
+        const qty = Math.max(1, Math.floor(toNumber(els.quantity.value) || 1));
+
+        const price = Math.max(0, toNumber(els.sellPrice.value));
+        const costs = computeCostsPerUnit();
+        const fees = computeFeesPerUnit(price);
+
+        const net = Math.max(0, fees.revenue - fees.totalFees - fees.shippingOut - costs.totalCost);
+        const netTotal = net * qty;
+
+        // margin = profit / revenue
+        const margin = fees.revenue > 0 ? (net / fees.revenue) * 100 : 0;
+
+        // ROI = profit / total cost
+        const roi = costs.totalCost > 0 ? (net / costs.totalCost) * 100 : 0;
+
+        // Update KPIs
+        $("profitPerUnit").textContent = fmtCurrency(net, cur);
+        $("profitPerUnitSub").textContent =
+          `Revenue ${fmtCurrency(fees.revenue, cur)} · Cost ${fmtCurrency(costs.totalCost, cur)} · Fees ${fmtCurrency(fees.totalFees, cur)} · Ship ${fmtCurrency(fees.shippingOut, cur)}`;
+
+        $("profitTotal").textContent = fmtCurrency(netTotal, cur);
+        $("profitTotalSub").textContent = `Qty: ${qty}`;
+
+        $("marginPct").textContent = fmtPct(margin);
+        $("roiPct").textContent = fmtPct(roi);
+
+        $("marginSub").textContent = `Profit ÷ Revenue (${els.includeShippingInFeeBase.value === "pricePlusShip" ? "fees on price+ship" : "fees on price"})`;
+        $("roiSub").textContent = `Profit ÷ Total Cost`;
+
+        // Breakdown table
+        renderBreakdown(costs, fees, net, cur);
+
+        return { net, netTotal, margin, roi, costs, fees, price, qty };
+      }
+
+      // Calculator B: solve for target price given profit OR margin OR breakeven
+      // We solve with algebra since fees are linear in price (under chosen fee base).
+      function calcB(){
+        const cur = getCurrency();
+        const costs = computeCostsPerUnit();
+
+        const mode = els.targetMode.value;
+        const targetVal = Math.max(0, toNumber(els.targetValue.value));
+
+        // Inputs that affect formula
+        const feePct = toNumber(els.feePercent.value) / 100;
+        const fixed = toNumber(els.fixedFee.value);
+        const procPct = toNumber(els.processingPercent.value) / 100;
+
+        const shipCharged = toNumber(els.shippingCharged.value);
+        const shipYouPay = toNumber(els.shippingYouPay.value);
+        const promo = toNumber(els.promoDiscount.value);
+
+        const feesOnShip = (els.includeShippingInFeeBase.value === "pricePlusShip");
+
+        // Define:
+        // revenue = price + shipCharged - promo
+        // feeBase = (feesOnShip) ? price + shipCharged : price
+        // percentFee = feePct * feeBase
+        // processingFee = procPct * revenue
+        // totalFees = percentFee + fixed + processingFee
+        //
+        // Profit = revenue - totalFees - shipYouPay - costs.totalCost
+        //
+        // Profit = (price + shipCharged - promo)
+        //        - [ feePct*(price + (feesOnShip?shipCharged:0)) + fixed + procPct*(price+shipCharged-promo) ]
+        //        - shipYouPay - costs.totalCost
+        //
+        // This is linear in price:
+        // Profit = price*(1 - feePct - procPct) + constant
+        //
+        // constant = (shipCharged - promo)
+        //          - feePct*(feesOnShip?shipCharged:0)
+        //          - fixed
+        //          - procPct*(shipCharged - promo)
+        //          - shipYouPay
+        //          - costs.totalCost
+
+        const A = (1 - feePct - procPct); // coefficient for price
+        const constant =
+          (shipCharged - promo)
+          - feePct * (feesOnShip ? shipCharged : 0)
+          - fixed
+          - procPct * (shipCharged - promo)
+          - shipYouPay
+          - costs.totalCost;
+
+        // Solve for price depending on target mode:
+        // mode=profit: ProfitTarget = A*price + constant
+        // => price = (ProfitTarget - constant) / A
+        //
+        // mode=breakeven: ProfitTarget = 0
+        //
+        // mode=margin: margin = Profit / Revenue
+        // Revenue = price + shipCharged - promo = price + R0
+        // Profit = A*price + constant
+        // Want: Profit / Revenue = m
+        // => (A*price + constant) = m*(price + R0)
+        // => A*price + constant = m*price + m*R0
+        // => (A - m)*price = m*R0 - constant
+        // => price = (m*R0 - constant) / (A - m)
+        //
+        // where m is fraction (e.g. 0.30 for 30%)
+        const R0 = (shipCharged - promo); // revenue constant addend
+
+        let targetPrice = 0;
+        let impliedProfit = 0;
+        let note = "";
+
+        if (mode === "breakeven") {
+          if (A <= 0) {
+            note = "Your fee setup makes profit independent of price (or negative). Adjust fee %, processing %, or fixed fees.";
+            targetPrice = 0;
+          } else {
+            targetPrice = (0 - constant) / A;
+          }
+          note = note || "Break-even price targets $0 profit per unit.";
+        }
+
+        if (mode === "profit") {
+          if (A <= 0) {
+            note = "Your fee setup makes target solving unstable. Lower fee % / processing % or check inputs.";
+            targetPrice = 0;
+          } else {
+            targetPrice = (targetVal - constant) / A;
+          }
+          note = note || `Targeting ${fmtCurrency(targetVal, cur)} profit per unit.`;
+        }
+
+        if (mode === "margin") {
+          const m = targetVal / 100;
+          const denom = (A - m);
+          if (Math.abs(denom) < 1e-8) {
+            note = "That margin is too close to your fee/processing structure. Lower target margin or adjust fee settings.";
+            targetPrice = 0;
+          } else {
+            targetPrice = (m * R0 - constant) / denom;
+          }
+          note = note || `Targeting ${fmtPct(targetVal)} net margin per unit.`;
+        }
+
+        // Guard
+        if (!isFinite(targetPrice) || isNaN(targetPrice)) targetPrice = 0;
+        targetPrice = Math.max(0, targetPrice);
+
+        // Compute implied profit at targetPrice (using same calc)
+        const feesAtTarget = computeFeesPerUnit(targetPrice);
+        impliedProfit = Math.max(0, feesAtTarget.revenue - feesAtTarget.totalFees - feesAtTarget.shippingOut - costs.totalCost);
+
+        $("targetPrice").textContent = fmtCurrency(targetPrice, cur);
+        $("targetProfit").textContent = fmtCurrency(impliedProfit, cur);
+        $("targetNote").textContent = note;
+
+        $("targetPriceSub").textContent =
+          `Revenue ${fmtCurrency(feesAtTarget.revenue, cur)} · Fees ${fmtCurrency(feesAtTarget.totalFees, cur)} · Ship ${fmtCurrency(feesAtTarget.shippingOut, cur)} · Cost ${fmtCurrency(costs.totalCost, cur)}`;
+        $("targetProfitSub").textContent = `Per unit`;
+
+        return { targetPrice, impliedProfit, costs, feesAtTarget };
+      }
+
+      function renderBreakdown(costs, fees, profit, cur){
+        const rows = [
+          ["Revenue (price + buyer shipping − discount)", fees.revenue],
+          ["Marketplace fee (percent)", fees.percentFee],
+          ["Marketplace fixed fee", fees.fixed],
+          ["Processing fee (optional)", fees.processingFee],
+          ["Total fees", fees.totalFees],
+          ["Shipping you pay", fees.shippingOut],
+          ["Unit cost", costs.unitCost],
+          ["Inbound shipping (to you)", costs.inbound],
+          ["Packaging/materials", costs.packaging],
+          ["Other costs", costs.other],
+          ["Sales tax you pay (optional)", costs.tax],
+          ["Total cost (incl. tax)", costs.totalCost],
+          ["Net profit", profit]
+        ];
+
+        const table = $("feeTable");
+        table.innerHTML = "";
+        rows.forEach(([label, val])=>{
+          const tr = document.createElement("div");
+          tr.className = "tr";
+          const left = document.createElement("div");
+          left.className = "left";
+          left.textContent = label;
+          const right = document.createElement("div");
+          right.className = "right";
+          right.textContent = fmtCurrency(val, cur);
+          tr.appendChild(left);
+          tr.appendChild(right);
+          table.appendChild(tr);
+        });
+      }
+
+      // ----- Summary builder -----
+      function buildSummary(a, b){
+        const cur = getCurrency();
+        const name = (els.productName.value || "").trim() || "Unnamed product";
+        const sku = (els.sku.value || "").trim();
+        const qty = a.qty;
+
+        const mp = els.marketplace.value;
+        const mpLabel = els.marketplace.options[els.marketplace.selectedIndex]?.text || mp;
+
+        const feeBaseLabel = els.includeShippingInFeeBase.value === "pricePlusShip"
+          ? "Fees on (price + shipping charged)"
+          : "Fees on price only";
+
+        const lines = [];
+        lines.push("RESALE SUMMARY (Resell Calculator Pro)");
+        lines.push("--------------------------------------------------");
+        lines.push(`Product: ${name}${sku ? `  |  Notes: ${sku}` : ""}`);
+        lines.push(`Marketplace: ${mpLabel}`);
+        if (els.extraFeeNote.value.trim()) lines.push(`Fee notes: ${els.extraFeeNote.value.trim()}`);
+        lines.push(`Quantity Available: ${qty}`);
+        lines.push("");
+
+        lines.push("INPUTS");
+        lines.push(`- Sell price (per unit): ${fmtCurrency(a.price, cur)}`);
+        lines.push(`- Shipping charged (per unit): ${fmtCurrency(a.fees.shipCharged, cur)}`);
+        lines.push(`- Shipping you pay (per unit): ${fmtCurrency(a.fees.shippingOut, cur)}`);
+        lines.push(`- Discount/Promo (per unit): ${fmtCurrency(a.fees.promo, cur)}`);
+        lines.push(`- Fee percent: ${toNumber(els.feePercent.value).toFixed(2)}%`);
+        lines.push(`- Fixed fee: ${fmtCurrency(toNumber(els.fixedFee.value), cur)}`);
+        lines.push(`- Processing percent: ${toNumber(els.processingPercent.value).toFixed(2)}%`);
+        lines.push(`- Fee base: ${feeBaseLabel}`);
+        lines.push("");
+
+        lines.push("COSTS (per unit)");
+        lines.push(`- Unit cost: ${fmtCurrency(a.costs.unitCost, cur)}`);
+        lines.push(`- Inbound shipping: ${fmtCurrency(a.costs.inbound, cur)}`);
+        lines.push(`- Packaging: ${fmtCurrency(a.costs.packaging, cur)}`);
+        lines.push(`- Other: ${fmtCurrency(a.costs.other, cur)}`);
+        lines.push(`- Tax you pay: ${fmtCurrency(a.costs.tax, cur)} ${includeTax ? `(rate ${toNumber(els.taxRate.value).toFixed(3)}%)` : "(off)"}`);
+        lines.push(`- Total cost: ${fmtCurrency(a.costs.totalCost, cur)}`);
+        lines.push("");
+
+        lines.push("CALCULATOR A (Profit from Sell Price)");
+        lines.push(`- Revenue (per unit): ${fmtCurrency(a.fees.revenue, cur)}`);
+        lines.push(`- Total fees (per unit): ${fmtCurrency(a.fees.totalFees, cur)}`);
+        lines.push(`- Net profit (per unit): ${fmtCurrency(a.net, cur)}`);
+        lines.push(`- Net margin: ${fmtPct(a.margin)}`);
+        lines.push(`- ROI: ${fmtPct(a.roi)}`);
+        lines.push(`- Net profit (total @ qty ${qty}): ${fmtCurrency(a.netTotal, cur)}`);
+        lines.push("");
+
+        lines.push("CALCULATOR B (Target Price Solver)");
+        const mode = els.targetMode.value;
+        const modeLabel = mode === "breakeven"
+          ? "Break-even"
+          : mode === "profit"
+            ? `Target profit ${fmtCurrency(toNumber(els.targetValue.value), cur)}`
+            : `Target margin ${toNumber(els.targetValue.value).toFixed(2)}%`;
+        lines.push(`- Mode: ${modeLabel}`);
+        lines.push(`- Recommended price (per unit): ${fmtCurrency(b.targetPrice, cur)}`);
+        lines.push(`- Expected profit at that price (per unit): ${fmtCurrency(b.impliedProfit, cur)}`);
+        lines.push("");
+
+        lines.push("DISCLAIMER");
+        lines.push("Math tool only. Fees vary by platform/category and can change. Always verify your exact rates.");
+
+        return lines.join("\n");
+      }
+
+      // ----- Preset logic -----
+      function applyMarketplacePreset(value){
+        const p = feePresets[value] || feePresets.custom;
+        els.feePercent.value = p.feePercent;
+        els.fixedFee.value = p.fixedFee;
+        els.processingPercent.value = p.processingPercent;
+
+        // Some sensible defaults (still editable)
+        if (value === "local"){
+          els.shippingCharged.value = 0;
+          els.shippingYouPay.value = 0;
+          els.promoDiscount.value = 0;
+        }
+
+        setLastUpdated();
+        recalcAll();
+      }
+
+      // ----- Main recalculation -----
+      function recalcAll(){
+        const a = calcA();
+        const b = calcB();
+        $("summaryArea").value = buildSummary(a, b);
+        setLastUpdated();
+      }
+
+      // ----- Copy / Download -----
+      async function copySummary(){
+        const text = $("summaryArea").value;
+        try{
+          await navigator.clipboard.writeText(text);
+          toast("Copied summary to clipboard.");
+        }catch{
+          // fallback
+          $("summaryArea").focus();
+          $("summaryArea").select();
+          document.execCommand("copy");
+          toast("Copied (fallback).");
+        }
+      }
+
+      function downloadTxt(){
+        const blob = new Blob([$("summaryArea").value], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "resell-summary.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("Downloaded .txt");
+      }
+
+      // ----- Reset / Demo -----
+      function resetAll(){
+        els.productName.value = "";
+        els.quantity.value = 1;
+        els.sku.value = "";
+        els.currency.value = "USD";
+
+        els.cost.value = 0;
+        els.inboundShip.value = 0;
+        els.packaging.value = 0;
+        els.otherCost.value = 0;
+
+        includeTax = false;
+        setTaxUI();
+        els.taxRate.value = 6.625;
+        els.taxBase.value = "cost";
+
+        els.marketplace.value = "ebay";
+        applyMarketplacePreset("ebay");
+
+        els.shippingCharged.value = 0;
+        els.shippingYouPay.value = 0;
+        els.promoDiscount.value = 0;
+        els.extraFeeNote.value = "";
+
+        els.sellPrice.value = 0;
+        els.includeShippingInFeeBase.value = "priceOnly";
+
+        els.targetMode.value = "profit";
+        els.targetValue.value = 10;
+
+        recalcAll();
+        toast("Reset complete.");
+      }
+
+      function loadDemo(){
+        els.productName.value = "Example Item (Demo)";
+        els.quantity.value = 12;
+        els.sku.value = "Condition: Like New";
+
+        els.cost.value = 18.00;
+        els.inboundShip.value = 1.25;
+        els.packaging.value = 0.65;
+        els.otherCost.value = 0.30;
+
+        includeTax = true;
+        setTaxUI();
+        els.taxRate.value = 6.625;
+        els.taxBase.value = "costPlusInbound";
+
+        els.marketplace.value = "ebay";
+        applyMarketplacePreset("ebay");
+
+        els.shippingCharged.value = 5.99;
+        els.shippingYouPay.value = 4.35;
+        els.promoDiscount.value = 0.00;
+        els.extraFeeNote.value = "Adjust fee % for your category + promoted listings if used";
+
+        els.sellPrice.value = 39.99;
+        els.includeShippingInFeeBase.value = "pricePlusShip";
+
+        els.targetMode.value = "profit";
+        els.targetValue.value = 12;
+
+        recalcAll();
+        toast("Demo loaded.");
+      }
+
+      // ----- Wire up events -----
+      const inputsToWatch = [
+        "productName","quantity","sku","currency",
+        "cost","inboundShip","packaging","otherCost",
+        "taxRate","taxBase",
+        "feePercent","fixedFee","processingPercent",
+        "shippingCharged","shippingYouPay","promoDiscount","extraFeeNote",
+        "sellPrice","includeShippingInFeeBase",
+        "targetMode","targetValue"
+      ];
+
+      inputsToWatch.forEach((id)=>{
+        const el = $(id);
+        if(!el) return;
+        el.addEventListener("input", recalcAll);
+        el.addEventListener("change", recalcAll);
+      });
+
+      els.marketplace.addEventListener("change", (e)=>{
+        applyMarketplacePreset(e.target.value);
+      });
+
+      // Tax switch
+      function toggleTax(){
+        includeTax = !includeTax;
+        setTaxUI();
+        recalcAll();
+      }
+      els.includeTaxSwitch.addEventListener("click", toggleTax);
+      els.includeTaxSwitch.addEventListener("keydown", (e)=>{
+        if(e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          toggleTax();
+        }
+      });
+
+      // Buttons
+      $("copyBtn").addEventListener("click", copySummary);
+      $("copyBtn2").addEventListener("click", copySummary);
+      $("downloadTxtBtn").addEventListener("click", downloadTxt);
+      $("resetBtn").addEventListener("click", resetAll);
+      $("demoBtn").addEventListener("click", loadDemo);
+
+      // Initialize
+      setTaxUI();
+      applyMarketplacePreset(els.marketplace.value);
+      recalcAll();
+    </script>
+  </body>
+</html>
